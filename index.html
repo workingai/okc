@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OK캐쉬백 혜택 토너먼트</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #E60012;
+            --primary-dark: #B3000E;
+            --secondary: #6B46C1;
+            --bg-dark: #0F172A;
+            --text-light: #F8FAFC;
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top right, #312e81, transparent),
+                        radial-gradient(circle at bottom left, #7f1d1d, transparent),
+                        #0f172a;
+            padding: 20px;
+        }
+
+        .content-wrapper {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 32px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(230, 0, 18, 0.3);
+            width: 100%;
+            margin-top: 24px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(230, 0, 18, 0.4);
+        }
+
+        .matchup-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        @media (min-width: 400px) {
+            .matchup-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .benefit-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .benefit-card:hover {
+            transform: scale(1.05);
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .icon-box {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .winner-tag {
+            background: #FFD700;
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <!-- 시작 화면 -->
+        <div id="start-screen" class="screen active glass-panel">
+            <div style="display: flex; justify-content: center; marginBottom: 24px;">
+                <div style="background: white; padding: 10px 20px; border-radius: 12px;">
+                    <img src="https://www.okcashbag.com/images/common/logo_ocb.png" alt="OK Cashbag" style="height: 24px;">
+                </div>
+            </div>
+            <h1 style="font-size: 2.2rem; font-weight: 700; margin: 16px 0; line-height: 1.2;">
+                나만의 최애 혜택<br><span style="color: var(--primary);">토너먼트</span>
+            </h1>
+            <p style="opacity: 0.8; margin-bottom: 32px;">16개의 혜택 중 최애를 골라보세요!</p>
+            <button class="btn-primary" onclick="initGame()">지금 시작하기</button>
+        </div>
+
+        <!-- 게임 화면 -->
+        <div id="game-screen" class="screen">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <span id="round-info" style="font-size: 0.9rem; font-weight: 600; color: var(--primary);">16강 — 1 / 8 경기</span>
+                <h2 style="font-size: 1.5rem; mt: 8px;">더 갖고 싶은 혜택은?</h2>
+            </div>
+            <div class="progress-bar-bg">
+                <div id="progress-bar" class="progress-bar-fill"></div>
+            </div>
+            <div id="matchup" class="matchup-container">
+                <!-- 여기에 카드가 동적으로 생성됩니다 -->
+            </div>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div id="result-screen" class="screen glass-panel">
+            <div class="winner-tag">🏆 최종 우승 혜택</div>
+            <h2 style="font-size: 1.2rem; opacity: 0.7; margin-bottom: 24px;">당신의 최애 혜택은...</h2>
+            <div id="winner-card" class="benefit-card" style="margin: 0 auto; background: rgba(230, 0, 18, 0.15); border-color: var(--primary); cursor: default;">
+                <!-- 우승자 정보 -->
+            </div>
+            <button class="btn-primary" onclick="location.reload()">다시 하기</button>
+            <p style="font-size: 0.8rem; opacity: 0.5; margin-top: 24px;">© 2024 Antigravity × OK Cashbag</p>
+        </div>
+    </div>
+
+    <script>
+        const benefits = [
+            { id: 1, name: "스타벅스", description: "음료 1잔 무료", category: "☕ 카페", emoji: "☕" },
+            { id: 2, name: "CGV", description: "영화 2+1 할인", category: "🎬 엔터", emoji: "🎬" },
+            { id: 3, name: "GS25", description: "편의점 5% 적립", category: "🏪 편의점", emoji: "🏪" },
+            { id: 4, name: "배달의민족", description: "배달비 무료 쿠폰", category: "🛵 배달", emoji: "🛵" },
+            { id: 5, name: "올리브영", description: "뷰티 10% 할인", category: "💄 뷰티", emoji: "💄" },
+            { id: 6, name: "이마트", description: "장보기 3천 원 할인", category: "🛒 마트", emoji: "🛒" },
+            { id: 7, name: "롯데월드", description: "입장권 20% 할인", category: "🎡 레저", emoji: "🎡" },
+            { id: 8, name: "11번가", description: "쇼핑 5% 캐쉬백", category: "🛍 쇼핑", emoji: "🛍" },
+            { id: 9, name: "KFC", description: "세트 할인 쿠폰", category: "🍗 외식", emoji: "🍗" },
+            { id: 10, name: "넷플릭스", description: "1개월 구독 할인", category: "📺 OTT", emoji: "📺" },
+            { id: 11, name: "주유소", description: "리터당 캐쉬백", category: "⛽ 주유", emoji: "⛽" },
+            { id: 12, name: "서울 지하철", description: "교통비 적립", category: "🚇 교통", emoji: "🚇" },
+            { id: 13, name: "약국", description: "의약품 5% 할인", category: "💊 헬스", emoji: "💊" },
+            { id: 14, name: "도서", description: "교보문고 할인", category: "📚 도서", emoji: "📚" },
+            { id: 15, name: "헬스장", description: "월 이용권 할인", category: "🏋️ 운동", emoji: "🏋️" },
+            { id: 16, name: "여행", description: "숙박 예약 캐쉬백", category: "✈️ 여행", emoji: "✈️" }
+        ];
+
+        let currentRound = [];
+        let nextRound = [];
+        let matchIndex = 0;
+        let roundName = "16강";
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function initGame() {
+            currentRound = [...benefits].sort(() => Math.random() - 0.5);
+            nextRound = [];
+            matchIndex = 0;
+            roundName = "16강";
+            updateGame();
+            showScreen('game-screen');
+        }
+
+        function handleSelect(id) {
+            const selected = currentRound.find(b => b.id === id);
+            nextRound.push(selected);
+            matchIndex += 2;
+
+            if (matchIndex >= currentRound.length) {
+                if (nextRound.length === 1) {
+                    showResult(nextRound[0]);
+                    return;
+                }
+                currentRound = [...nextRound];
+                nextRound = [];
+                matchIndex = 0;
+                updateRoundName();
+            }
+            updateGame();
+        }
+
+        function updateRoundName() {
+            const count = currentRound.length;
+            if (count === 8) roundName = "8강";
+            else if (count === 4) roundName = "4강";
+            else if (count === 2) roundName = "결승";
+        }
+
+        function updateGame() {
+            const b1 = currentRound[matchIndex];
+            const b2 = currentRound[matchIndex + 1];
+            
+            const totalInRound = currentRound.length / 2;
+            const currentMatchNum = (matchIndex / 2) + 1;
+            
+            document.getElementById('round-info').textContent = `${roundName} — ${currentMatchNum} / ${totalInRound} 경기`;
+            
+            const totalBenefits = benefits.length;
+            const playedCount = (totalBenefits - currentRound.length) + matchIndex;
+            const progress = (playedCount / (totalBenefits - 1)) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            const matchup = document.getElementById('matchup');
+            matchup.innerHTML = `
+                <div class="benefit-card" onclick="handleSelect(${b1.id})">
+                    <div class="icon-box">${b1.emoji}</div>
+                    <span style="font-size: 0.8rem; opacity: 0.6;">${b1.category}</span>
+                    <h3 style="font-size: 1.2rem; font-weight: 600; margin: 8px 0;">${b1.name}</h3>
+                    <p style="font-size: 0.85rem; opacity: 0.8;">${b1.description}</p>
+                </div>
+                <div class="benefit-card" onclick="handleSelect(${b2.id})">
+                    <div class="icon-box">${b2.emoji}</div>
+                    <span style="font-size: 0.8rem; opacity: 0.6;">${b2.category}</span>
+                    <h3 style="font-size: 1.2rem; font-weight: 600; margin: 8px 0;">${b2.name}</h3>
+                    <p style="font-size: 0.85rem; opacity: 0.8;">${b2.description}</p>
+                </div>
+            `;
+        }
+
+        function showResult(winner) {
+            const card = document.getElementById('winner-card');
+            card.innerHTML = `
+                <div class="icon-box" style="font-size: 3.5rem;">${winner.emoji}</div>
+                <h3 style="font-size: 1.6rem; font-weight: 700;">${winner.name}</h3>
+                <p style="font-size: 1.1rem; margin-top: 8px;">${winner.description}</p>
+            `;
+            showScreen('result-screen');
+        }
+    </script>
+</body>
+</html>
